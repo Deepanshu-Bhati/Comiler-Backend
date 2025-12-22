@@ -1,8 +1,8 @@
     package backend.example.backend.Services;
 
-    import java.io.BufferedReader;
+    // import java.io.BufferedReader;
     import java.io.InputStream;
-    import java.io.InputStreamReader;
+    // import java.io.InputStreamReader;
     import java.io.OutputStream;
     import java.net.URI;
     // import com.fasterxml.jackson.databind.JsonNode;
@@ -22,7 +22,6 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
     @Component
     public class Websocket extends TextWebSocketHandler {
-// tools.jackson.databind.ObjectMapper
         private static final ObjectMapper mapper = new ObjectMapper();
         
 
@@ -66,18 +65,19 @@ import tools.jackson.databind.ObjectMapper;
             
         }
 
-        public void stream(InputStream input ,WebSocketSession session){
-            new Thread(()->{
-                try(BufferedReader br=new BufferedReader(new InputStreamReader(input    ))) {
-                    String line;
-                    while((line=br.readLine())!=null &&session.isOpen()){
-                    session.sendMessage(new TextMessage(line));
-                    }
-                }catch(Exception e){
-                    e.printStackTrace();
-                }
-            }).start();
+        public void stream(InputStream input, WebSocketSession session) {
+    new Thread(() -> {
+        try {
+            int ch;
+            while (session.isOpen() && (ch = input.read()) != -1) {
+                session.sendMessage(new TextMessage(String.valueOf((char) ch)));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
+    }).start();
+}
+
         @Override
         public void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
         
