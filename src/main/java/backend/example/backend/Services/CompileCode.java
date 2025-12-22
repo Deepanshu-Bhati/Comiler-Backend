@@ -25,7 +25,7 @@ public class CompileCode {
 
     public ResponseEntity<String> execute_Code(CodeRequest code){
         try{
-
+            
             Path file =fileService.createFile(code);
             Path dir=file.getParent();
             String language=code.getLanguage().toLowerCase();
@@ -33,7 +33,7 @@ public class CompileCode {
             ProcessBuilder pb;
             if(language.equals("java")){
                 pb=new ProcessBuilder(
-                    "docker","run","--rm","-i",
+                    "/usr/bin/docker","run","--rm","-i",
                     "-v",dir.toAbsolutePath()+":/app",
                     "-w","/app",
                     "eclipse-temurin:17",
@@ -58,7 +58,7 @@ public class CompileCode {
         processStore.put(id, process);
         return ResponseEntity.ok().body(id);
     }catch (Exception e){
-        return ResponseEntity.badRequest().body("Technical issue");
+        return ResponseEntity.badRequest().body("Technical issue"+e);
     }
 }
 }
